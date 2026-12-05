@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panate</title>
+    <style>
+        /* --- RESET & BASE STYLES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: #0a0a0c;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            padding: 2rem 1rem;
+        }
+
+        /* --- BACKGROUND VIDEO --- */
+        .video-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -2;
+            overflow: hidden;
+        }
+
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Dark overlay so text remains readable over your Blender render */
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(10, 10, 14, 0.65);
+            backdrop-filter: blur(4px);
+            z-index: -1;
+        }
+
+        /* --- MAIN CARD CONTAINER --- */
+        .card {
+            background: rgba(20, 20, 26, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2.5rem 2rem;
+            max-width: 480px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(12px);
+        }
+
+        /* --- ENTRANCE ANIMATIONS --- */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-item {
+            opacity: 0;
+            animation: fadeUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.25s; }
+        .delay-3 { animation-delay: 0.4s; }
+        .delay-4 { animation-delay: 0.55s; }
+        .delay-5 { animation-delay: 0.7s; }
+        .delay-6 { animation-delay: 0.85s; }
+        .delay-7 { animation-delay: 1.0s; }
+        .delay-8 { animation-delay: 1.15s; }
+
+        /* --- PROFILE PHOTO --- */
+        .avatar-wrapper {
+            margin: 0 auto 1.2rem auto;
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, #ff3e3e, #6b21a8);
+            box-shadow: 0 0 25px rgba(255, 62, 62, 0.3);
+        }
+
+        .avatar {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background-color: #18181f;
+            display: block;
+        }
+
+        /* --- TYPOGRAPHY --- */
+        h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .subtitle {
+            color: #a1a1aa;
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* --- EXPANDABLE STORY SECTION --- */
+        .story-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 1.2rem;
+            margin-bottom: 1.8rem;
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #d4d4d8;
+        }
+
+        .story-more {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease;
+            opacity: 0;
+        }
+
+        .story-more.expanded {
+            max-height: 1200px;
+            opacity: 1;
+            margin-top: 0.9rem;
+        }
+
+        .story-more p {
+            margin-bottom: 0.9rem;
+        }
+
+        .story-heading {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.9rem;
+            letter-spacing: 0.3px;
+            margin-top: 1rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .story-list {
+            padding-left: 1.15rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .story-list li {
+            margin-bottom: 0.35rem;
+        }
+
+        .story-closing {
+            margin-bottom: 0 !important;
+            color: #e4e4e7;
+        }
+
+        .read-more-btn {
+            background: none;
+            border: none;
+            color: #ff5757;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-top: 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.2s;
+        }
+
+        .read-more-btn:hover {
+            color: #ff8585;
+            text-decoration: underline;
+        }
+
+        /* --- BUTTONS & LINKS --- */
+        .links-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.95rem 1.2rem;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.25s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+        }
+
+        /* Non-Interactive First Button */
+        .btn-disabled {
+            background: rgba(255, 255, 255, 0.04);
+            color: #71717a;
+            border: 1px dashed rgba(255, 255, 255, 0.15);
+            cursor: not-allowed;
+            pointer-events: none;
+            letter-spacing: 0.5px;
+        }
+
+        /* Interactive Game & Social Buttons */
+        .btn-primary {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: rgba(255, 255, 255, 0.16);
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-unholy:hover {
+            border-color: #42005b;
+            box-shadow: 0 8px 20px rgba(255, 62, 62, 0.2);
+        }
+
+        .btn-ig:hover {
+            border-color: #ffb732;
+            box-shadow: 0 8px 20px rgba(217, 70, 239, 0.2);
+        }
+
+        .btn-itch:hover {
+            border-color: #ff0000;
+            box-shadow: 0 8px 20px rgba(250, 92, 92, 0.2);
+        }
+
+        /* --- CONTACT SECTION --- */
+        .contact-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 1.1rem 1.2rem;
+            margin-top: 1.4rem;
+            text-align: center;
+        }
+
+        .contact-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #a1a1aa;
+            margin-bottom: 0.45rem;
+        }
+
+        .contact-email {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 0.85rem;
+            word-break: break-all;
+        }
+
+        .contact-actions {
+            display: flex;
+            gap: 0.6rem;
+        }
+
+        .contact-btn {
+            flex: 1;
+            padding: 0.7rem 0.9rem;
+            font-size: 0.9rem;
+            border-radius: 10px;
+        }
+
+        .btn-email:hover {
+            border-color: #38bdf8;
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BACKGROUND BLENDER VIDEO -->
+    <div class="video-container">
+        <video autoplay loop muted playsinline>
+            <!-- MP4 is strongly recommended for web browsers -->
+            <source src="background.mp4" type="video/mp4">
+            <!-- MKV fallback as requested -->
+            <source src="background.mkv" type="video/x-matroska">
+        </video>
+    </div>
+    <div class="video-overlay"></div>
+
+    <!-- MAIN CONTENT CARD -->
+    <main class="card">
+
+        <!-- Round Photo Up Center -->
+        <div class="avatar-wrapper animate-item delay-1">
+            <img src="avatar.jpg" alt="David Panaite Profile Picture" class="avatar" onerror="this.src='https://via.placeholder.com/150/18181f/ffffff?text=Panate'">
+        </div>
+
+        <!-- Name & Title -->
+        <h1 class="animate-item delay-2">David Panaite</h1>
+        <p class="subtitle animate-item delay-2">Indie Game Developer & 3D Artist</p>
+
+        <!-- Personal Details / Expandable Story -->
+        <div class="story-box animate-item delay-3">
+            <p>
+                Hi, I’m David, a 16-year-old game developer and student at Colegiul Național „Vasile Alecsandri” (CNVA) Galați, Romania. I design and build interactive games and real-time 3D worlds using C#, Unity, Photon PUN, and Blender, combining solid software architecture with atmospheric art direction.
+            </p>
+            <div class="story-more" id="storyMore">
+                <p>
+                    Whether I am engineering networked multiplayer systems, modeling and lighting environments in Blender, or crafting narrative-driven experiences, my focus is on building polished, responsive games from the ground up.
+                </p>
+
+                <div class="story-heading">Technical Stack &amp; Skills</div>
+                <ul class="story-list">
+                    <li><strong>Game Engines &amp; Programming:</strong> C#, Unity, Photon PUN (Multiplayer Networking), Game Mechanics &amp; State Machines</li>
+                    <li><strong>3D &amp; Visuals:</strong> Blender (3D Modeling, Environment Design, Lighting, Animation Loops), UI/UX Design</li>
+                </ul>
+
+                <div class="story-heading">Awards &amp; Recognition</div>
+                <ul class="story-list">
+                    <li>Winner – Écrivons pour le Climat 2026</li>
+                    <li>National Finalist – AcadNet National Computer Science Olympiad 2026</li>
+                    <li>International Award Winner – Melfi Mediashow Multimedia Storytelling Competition (Italy, 2026)</li>
+                </ul>
+
+                <div class="story-heading">Currently Working On</div>
+                <p>
+                    Expanding my 3D pipeline in Blender—focusing on stylized environments, custom lighting, and seamless animations—while developing new multiplayer and atmospheric game projects in Unity.
+                </p>
+
+                <p class="story-closing">
+                    Open to creative collaborations, game jams, and feedback. Feel free to explore my projects below or reach out!
+                </p>
+            </div>
+            <button class="read-more-btn" id="toggleStoryBtn" onclick="toggleStory()">
+                Show more ▼
+            </button>
+        </div>
+
+        <!-- Links Section -->
+        <div class="links-container">
+
+            <!-- 1. Non-Interactive Button -->
+            <div class="btn btn-disabled animate-item delay-4">
+                🎬 Game Trailer - coming soon
+            </div>
+
+            <!-- 2. Unholy Things Link -->
+            <a href="https://david-panaite.itch.io/unholy-things" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-unholy animate-item delay-5">
+                🎮 Play "Unholy Things" on itch.io
+            </a>
+
+            <!-- 3. Ce faci ba Puya Link -->
+            <a href="https://david-panaite.itch.io/ce-faci-ba-puya" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-unholy animate-item delay-6">
+                🕹️ Play "Ce faci ba Puya"
+            </a>
+
+            <!-- 4. Instagram Link -->
+            <a href="https://instagram.com/panate_" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-ig animate-item delay-7">
+                <svg class="ig-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-right: 8px;">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+                Instagram
+            </a>
+
+            <!-- 5. itch.io Profile Button -->
+            <a href="https://david-panaite.itch.io" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-itch animate-item delay-7">
+                <svg class="itch-icon" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" style="margin-right: 8px; flex-shrink: 0;">
+                    <path d="M3.13 2.52C2.25 3.06 1 4.49 1 5.42v1.34c0 1.07.98 1.96 1.85 1.96.98 0 1.8-.81 1.8-1.88 0 1.07.78 1.88 1.76 1.88.98 0 1.76-.81 1.76-1.88 0 1.07.79 1.88 1.77 1.88.98 0 1.76-.81 1.76-1.88 0 1.07.78 1.88 1.76 1.88.98 0 1.77-.81 1.77-1.88 0 1.07.78 1.88 1.76 1.88.98 0 1.76-.81 1.76-1.88 0 1.07.79 1.88 1.77 1.88.87 0 1.85-.89 1.85-1.96V5.42c0-.93-1.25-2.36-2.13-2.9A45.8 45.8 0 0 0 12 2a45.8 45.8 0 0 0-8.87.52zM8.5 10.6c-.45 1.08-1.45 1.75-2.55 1.75-.74 0-1.42-.29-1.95-.78v7.18c0 1.48.62 2.25 2.1 2.25h11.82c1.48 0 2.1-.77 2.1-2.25v-7.18c-.53.49-1.21.78-1.95.78-1.1 0-2.1-.67-2.55-1.75-.45 1.08-1.45 1.75-2.55 1.75s-2.1-.67-2.55-1.75c-.45 1.08-1.45 1.75-2.55 1.75s-2.1-.67-2.55-1.75zM9.2 14.5h5.6l2.4 3.5H6.8l2.4-3.5z"/>
+                </svg>
+                My itch.io Page
+            </a>
+
+        </div>
+
+        <!-- Contact Section -->
+        <section class="contact-box animate-item delay-8" aria-label="Contact">
+            <div class="contact-label">Contact</div>
+            <!-- Replace with your real email address -->
+            <p class="contact-email" id="contactEmail">panate141@gmail.com</p>
+            <div class="contact-actions">
+                <button type="button" class="btn btn-primary btn-email contact-btn" id="copyEmailBtn" onclick="copyEmail()">
+                    Copy Email
+                </button>
+                <!-- Also replace your-email@example.com here -->
+                <a href="mailto:panate141@gmail.com" class="btn btn-primary btn-email contact-btn">
+                    Send Email
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        function toggleStory() {
+            const moreText = document.getElementById('storyMore');
+            const btn = document.getElementById('toggleStoryBtn');
+
+            moreText.classList.toggle('expanded');
+
+            if (moreText.classList.contains('expanded')) {
+                btn.innerHTML = 'Show less ▲';
+            } else {
+                btn.innerHTML = 'Show more ▼';
+            }
+        }
+
+        function copyEmail() {
+            const emailText = document.getElementById('contactEmail').textContent.trim();
+            const copyBtn = document.getElementById('copyEmailBtn');
+
+            navigator.clipboard.writeText(emailText).then(() => {
+                const originalText = copyBtn.textContent;
+                copyBtn.textContent = 'Copied!';
+                setTimeout(() => {
+                    copyBtn.textContent = originalText;
+                }, 1800);
+            }).catch(() => {
+                copyBtn.textContent = 'Select email above';
+                setTimeout(() => {
+                    copyBtn.textContent = 'Copy Email';
+                }, 1800);
+            });
+        }
+    </script>
+
+</body>
+</html>
